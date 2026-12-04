@@ -1,20 +1,16 @@
 #!/usr/bin/env bash
-# Builds AirMouse.app into ./build. Requires Xcode Command Line Tools.
+# Builds build/AirMouse.app. Needs only the Xcode Command Line Tools.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-swift build -c release
-
-APP="build/AirMouse.app"
+APP=build/AirMouse.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
-cp .build/release/AirMouse "$APP/Contents/MacOS/AirMouse"
-cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp Resources/Info.plist "$APP/Contents/"
+swiftc -O -target "$(uname -m)-apple-macos14" Sources/*.swift -o "$APP/Contents/MacOS/AirMouse"
 
-# Ad-hoc signature: enough for local use. Note that macOS ties the
-# Accessibility permission to the signature, so after a rebuild you may
-# need to remove and re-add AirMouse in Privacy & Security → Accessibility.
+# Ad-hoc signature, enough for your own Mac. A rebuild changes it, so macOS may
+# ask for Accessibility again (remove and re-add AirMouse in the list).
 codesign --force --sign - "$APP"
 
-echo "Built $APP"
-echo "Run with: open $APP"
+echo "Built $APP. Start it with: open $APP"
