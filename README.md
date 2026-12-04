@@ -10,7 +10,16 @@
 - AirPods with head tracking: AirPods Pro (1st/2nd gen), AirPods 3/4, AirPods Max (some Beats also work)
 - Xcode Command Line Tools (`xcode-select --install`)
 
-## Build & run
+## Download
+
+1. Download **[AirMouse.zip](https://github.com/HugoJohansson/AirMouse-with-AirPods/releases/latest/download/AirMouse.zip)** and unzip it.
+2. Drag **AirMouse** into your **Applications** folder and open it.
+3. macOS says it can't check the app for malware, because it isn't signed with a paid Apple developer account. Click **Done**, then open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. You only have to do this once.
+4. A setup guide opens and walks you through the rest. Each step ticks itself off when it's done.
+
+Works on Apple Silicon and Intel Macs.
+
+## Build from source
 
 ```bash
 git clone https://github.com/HugoJohansson/AirMouse-with-AirPods.git
@@ -19,10 +28,7 @@ cd AirMouse-with-AirPods
 open build/AirMouse.app
 ```
 
-On first run, macOS asks for:
-
-1. **Accessibility**, needed to move the pointer and click (System Settings → Privacy & Security → Accessibility).
-2. **Motion access** for headphone motion.
+`build.sh` also creates `build/AirMouse.zip`, the file that is uploaded to Releases.
 
 If the build fails with `redefinition of module 'SwiftBridging'`, your Command Line Tools contain a stale file from an older version. Remove it with `sudo rm /Library/Developer/CommandLineTools/usr/include/swift/module.modulemap` (its replacement, `bridging.modulemap`, is in the same folder), or reinstall the Command Line Tools.
 
@@ -40,11 +46,11 @@ AirMouse lives in the menu bar (AirPods icon).
 
 Turning your head past the edge of the screen drags the centre along, like a mouse hitting the edge, so you rarely need to recenter. Moving the real trackpad also works while mouse mode is on.
 
-The menu also has **Sensitivity** and a switch for nod/shake clicks. AirPods keep working as normal headphones; turn mouse mode off when you just want to listen.
+The menu also has **Sensitivity**, a switch for nod/shake clicks, and the **Setup Guide**. AirPods keep working as normal headphones; turn mouse mode off when you just want to listen.
 
 ## How it works
 
-The whole app is five small files in `Sources/`:
+The whole app is six small files in `Sources/`:
 
 | File | Does |
 |---|---|
@@ -52,6 +58,7 @@ The whole app is five small files in `Sources/`:
 | `Pointer.swift` | Smooths the angles, moves the cursor, and turns nods and shakes into clicks. |
 | `OneEuroFilter.swift` | The smoothing filter. |
 | `HotKeys.swift` | The global shortcuts. |
+| `Welcome.swift` | The setup guide window. |
 | `main.swift` | The menu bar item and its menu. |
 
 ```

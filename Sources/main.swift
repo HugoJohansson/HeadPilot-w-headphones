@@ -1,5 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
+import SwiftUI
 
 /// Menu bar app (no Dock icon, no window). Wires motion → pointer and owns the menu.
 final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
@@ -7,6 +8,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let pointer = Pointer()
     let defaults = UserDefaults.standard
     var statusItem: NSStatusItem!
+    var welcome: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         defaults.register(defaults: ["sensitivity": 1.0, "gestures": true])
@@ -23,8 +25,12 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         addHotKey(kVK_ANSI_M) { [weak self] in self?.toggle() }
         addHotKey(kVK_ANSI_C) { [weak self] in self?.recenter() }
 
-        _ = isTrusted(prompt: true) // asks for Accessibility on first launch
         motion.start()
+        // Guide on first launch, and whenever Accessibility is missing (a rebuild resets it).
+        if !defaults.bool(forKey: "setupDone") || !isTrusted(prompt: false) {
+            _ = isTrusted(prompt: true) // adds AirMouse to the Accessibility list
+            showWelcome()
+        }
     }
 
     // MARK: Menu (rebuilt every time it opens)
@@ -45,7 +51,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(withTitle: "Sensitivity", action: nil, keyEquivalent: "").submenu = sensitivity
         add(menu, "Nod to Click, Shake to Right-Click", #selector(toggleGestures), checked: pointer.gesturesOn)
         menu.addItem(.separator())
-        add(menu, "Accessibility Settings…", #selector(openAccessibility))
+        add(menu, "Setup Guide…", #selector(showWelcome))
         add(menu, "Quit AirMouse", #selector(quit))
     }
 
@@ -81,7 +87,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             motion.recenter()
             pointer.start()
         } else {
-            openAccessibility()
+            showWelcome()
         }
         updateIcon()
     }
@@ -101,6 +107,23 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func toggleGestures() {
         pointer.gesturesOn.toggle()
         defaults.set(pointer.gesturesOn, forKey: "gestures")
+    }
+
+    @objc func showWelcome() {
+        if welcome == nil {
+            welcome = NSWindow(contentViewController: NSHostingController(rootView: Welcome(app: self)))
+            welcome?.title = "AirMouse"
+            welcome?.styleMask = [.titled, .closable]
+            welcome?.isReleasedWhenClosed = false
+        }
+        welcome?.center()
+        welcome?.makeKeyAndOrderFront(nil)
+        NSApp.activate()
+    }
+
+    func closeWelcome() {
+        defaults.set(true, forKey: "setupDone")
+        welcome?.close()
     }
 
     @objc func openAccessibility() {
