@@ -2,7 +2,7 @@
 
 **Control your Mac's pointer with AirPods motion.** No extra hardware: AirMouse reads the motion sensors that AirPods use for spatial-audio head tracking and turns rotation into pointer movement. Nod to click, shake to right-click.
 
-> **Status: beta (v0.2.0).** Not yet tested on real hardware, so the tuning values are first guesses.
+> **Status: beta (v0.2.0).** Tested on AirPods Pro. A fun proof of concept, not yet practical for everyday use.
 
 ## Requirements
 
@@ -83,10 +83,16 @@ Design choices:
 - **Our own events are tagged**, so movement from the real trackpad can be told apart and shifts the centre instead of being fought.
 - **No Xcode project or Swift package.** `build.sh` calls `swiftc` directly.
 
+## Test results
+
+Tried in two ways: wearing the AirPods and steering with the head, and holding a single AirPod in the hand. The app is currently more of a gimmick than a usable pointing device.
+
+The likely cause (a hypothesis, not yet measured) is that the motion data rate, about 25 readings per second, is too low to give the fine control that a trackpad offers.
+
 ## Known limitations
 
-- Not tested on hardware yet. Tuning values are at the top of `Pointer.swift`.
-- Precision is below a real mouse: fine for navigation, weaker for detail work.
+- Navigation is difficult: even simple tasks such as opening and closing an application are hard.
+- Control is not yet as sensitive or precise as a trackpad. Tuning values are at the top of `Pointer.swift`.
 - No drag-and-drop or scrolling yet.
 - Rebuilding changes the ad-hoc signature, so you may need to re-grant Accessibility.
 
